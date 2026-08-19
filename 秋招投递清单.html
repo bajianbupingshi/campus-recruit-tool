@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027校招</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #374151; }
+header { background: #1D3557; color: #fff; padding: 22px 28px 18px; }
+header h1 { font-size: 22px; letter-spacing: 1px; }
+header .profile { margin-top: 8px; font-size: 13px; color: #cdd8e4; }
+header .stats { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; }
+header .stats span { background: rgba(255,255,255,.12); border-radius: 4px; padding: 4px 10px; }
+header .stats b { color: #ffd166; }
+.controls { position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: 1px solid #e5e7eb;
+  padding: 10px 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.controls select, .controls button, .controls label { font-size: 13px; }
+select { padding: 5px 8px; border: 1px solid #d1d5db; border-radius: 4px; background: #fff; }
+button { cursor: pointer; border: none; border-radius: 4px; padding: 6px 14px; }
+#openSelected { background: #1D3557; color: #fff; }
+#openSelected:hover { background: #2a4a73; }
+#toggleCond { background: #eef2f7; color: #1D3557; border: 1px solid #d6dbe3; }
+#toggleCond:hover, #toggleCond.on { background: #1D3557; color: #fff; }
+#cConfirm { background: #047857; color: #fff; padding: 6px 22px; }
+#cConfirm:hover { background: #059669; }
+#condPanel { position: sticky; top: 44px; z-index: 9; background: #fff; border-bottom: 1px solid #e5e7eb;
+  padding: 14px 28px; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.cond-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 13px; }
+.cond-row:last-child { margin-bottom: 0; }
+.cond-row .cl { color: #1D3557; font-weight: bold; min-width: 64px; }
+.cond-row input[type="text"] { padding: 5px 8px; border: 1px solid #d1d5db; border-radius: 4px; width: 150px; }
+#chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: #1D3557; color: #fff; border-radius: 12px; padding: 3px 10px; font-size: 12px;
+  display: inline-flex; align-items: center; gap: 5px; }
+.chip b { cursor: pointer; font-weight: normal; opacity: .8; }
+.chip b:hover { opacity: 1; }
+.hint { color: #6b7280; font-size: 12px; }
+#cReset { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+.cond-row label { font-size: 13px; }
+main { max-width: 1180px; margin: 18px auto 60px; padding: 0 28px; }
+section.industry { background: #fff; border-radius: 8px; margin-bottom: 18px; overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+section.industry > h2 { padding: 14px 20px; font-size: 16px; color: #1D3557;
+  border-bottom: 2px solid #1D3557; display: flex; justify-content: space-between; align-items: center; }
+section.industry > h2 .count { font-size: 12px; color: #6b7280; font-weight: normal; }
+.type-group { padding: 6px 14px 12px; }
+.type-group > h3 { font-size: 13px; padding: 8px 8px 6px; letter-spacing: 1px; }
+h3.t-央企 { color: #b91c1c; } h3.t-国企 { color: #1d4ed8; }
+h3.t-事业单位 { color: #6d28d9; } h3.t-外企 { color: #0f766e; }
+h3.t-私企 { color: #047857; } h3.t-待确认 { color: #92400e; }
+.card { display: flex; align-items: stretch; gap: 10px; border: 1px solid #e5e7eb;
+  border-left: 4px solid #9ca3af; border-radius: 6px; padding: 10px 12px; margin: 7px 4px; background: #fff; }
+.card.ok { border-left-color: #059669; }
+.card.no { border-left-color: #d1d5db; background: #fafafa; }
+.card.applied { background: #f0fdf4; }
+.pick { display: flex; align-items: center; }
+.pick input { width: 16px; height: 16px; cursor: pointer; }
+.info { flex: 1; min-width: 0; }
+.row1 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.name { font-size: 15px; font-weight: bold; color: #121c26; }
+.badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+.badge.level { background: #eef2f7; color: #1D3557; border: 1px solid #d6dbe3; }
+.badge.b-ok { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.badge.b-no { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.badge.b-applied { background: #1D3557; color: #fff; }
+.badge.b-gh { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+.row2 { font-size: 12px; color: #556070; margin-top: 5px; }
+.row3 { font-size: 12px; color: #6b7280; margin-top: 3px; }
+.row4 { font-size: 12px; margin-top: 5px; color: #374151; }
+.card.ok .row4 { color: #047857; }
+.card.no .row4 { color: #b91c1c; }
+.actions { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 112px; }
+.btn { display: block; text-align: center; text-decoration: none; font-size: 12px;
+  padding: 6px 10px; border-radius: 4px; cursor: pointer; }
+.btn.apply { background: #1D3557; color: #fff; }
+.btn.apply:hover { background: #2a4a73; }
+.btn.mark { background: #fff; color: #556070; border: 1px solid #d1d5db; }
+.btn.mark:hover { border-color: #1D3557; color: #1D3557; }
+.applied-ctl { display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  font-size: 12px; color: #556070; }
+.applied-ctl select, .statusSel { font-size: 12px; padding: 4px 6px; border: 1px solid #d1d5db;
+  border-radius: 4px; background: #fff; max-width: 118px; cursor: pointer; }
+.statusSel { width: 100%; }
+.badge.b-prog { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+.badge.b-offer { background: #fef9c3; color: #a16207; border: 1px solid #fde047; }
+.empty { text-align: center; color: #9ca3af; padding: 60px 0; font-size: 14px; }
+footer { max-width: 1180px; margin: 0 auto 40px; padding: 0 28px; font-size: 12px; color: #9ca3af; line-height: 1.8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>2027校招</h1>
+  <div class="profile" id="profileLine"></div>
+  <div class="stats" id="stats"></div>
+</header>
+<div class="controls">
+  <button id="toggleCond">筛选条件 ▾</button>
+  <label>匹配 <select id="fMatch">
+    <option value="ok" selected>仅可投递</option>
+    <option value="all">全部公司</option>
+    <option value="no">仅不满足条件</option>
+    <option value="mine">我投递的</option>
+  </select></label>
+  <label>行业 <select id="fIndustry"><option value="all">全部行业</option></select></label>
+  <label>性质 <select id="fType"><option value="all">全部性质</option>
+    <option value="央企">央企</option><option value="国企">国企</option>
+    <option value="事业单位">事业单位</option><option value="外企">外企</option>
+    <option value="私企">私企</option>
+    <option value="待确认">待确认</option></select></label>
+  <label><input type="checkbox" id="fHideApplied"> 隐藏已投递</label>
+  <button id="openSelected">批量打开已勾选（0）</button>
+</div>
+<div id="condPanel" style="display:none">
+  <div class="cond-row"><span class="cl">我的学历</span>
+    <select id="cDegree"></select>
+    <span class="cl">英语水平</span>
+    <select id="cEnglish"></select>
+    <span class="cl">专业匹配</span>
+    <label><input type="radio" name="cFuzzy" value="1" checked> 模糊（含相近学科，电子信息可投计算机类岗位）</label>
+    <label><input type="radio" name="cFuzzy" value="0"> 严格（仅完全对口专业组）</label>
+  </div>
+  <div class="cond-row"><span class="cl">我的专业</span>
+    <span id="chips"></span>
+    <select id="cMajorPick"></select>
+    <input type="text" id="cMajorInput" placeholder="或输入专业名">
+    <button id="cMajorAdd">添加</button>
+    <span class="hint" id="groupHint"></span>
+  </div>
+  <div class="cond-row"><span class="cl">意向地区</span>
+    <span id="locChips"></span>
+    <select id="cLocPick"></select>
+    <input type="text" id="cLocInput" placeholder="或输入城市名">
+    <button id="cLocAdd">添加</button>
+    <span class="hint" id="locHint"></span>
+  </div>
+  <div class="cond-row">
+    <button id="cConfirm">确 认</button>
+    <button id="cReset">恢复默认（简历画像）</button>
+    <span class="hint">修改后点击「确认」才会更新公司列表；未确认直接收起面板则放弃修改。条件保存在本机浏览器</span>
+  </div>
+</div>
+<main id="list"></main>
+<footer>
+  数据说明：公司要求（学历/专业/英语）为依据历年校招公告整理的典型要求，具体以各公司官方公告为准。<br>筛选条件：点击「筛选条件」修改学历、英语、意向地区、专业与匹配模式（模糊/严格），修改后点击「确认」才会更新公司列表（收起面板即放弃未确认的修改）；确认的条件保存在本机浏览器，「恢复默认」回到 profile.json 中的简历画像。<br>使用：勾选公司后点击「批量打开」可同时打开多家官网（勾选/打开不会自动计为已投递）；在公司右侧「已投递？」选择「是」才计入已投递数，随后可为该公司选择进度（简历过/挂、笔试过/挂、一面/二面/…可点「添加下一轮面试」增加轮次、HR面、Offer）；「匹配」筛选切换到「我投递的」集中查看全部投递进展（按进度排序）。<br>更新：终端运行 python campus_tool.py --fetch 可从GitHub秋招汇总仓库（Campus2026/GiveMeJob）同步最新招聘状态。本页生成于 2026-08-19（仅内置数据库，未联网抓取）。
+</footer>
+<script>
+const DATA = [{"id": "bytedance", "name": "字节跳动", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://jobs.bytedance.com/campus/position", "note": "2027届秋招8月3日全面开启，重点加码AI岗位，豆包/火山引擎设大模型专项通道", "github": "GiveMeJob2026: 秋招正式批", "locations": ["全国"]}, {"id": "tencent", "name": "腾讯", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://join.qq.com", "note": "混元大模型，技术岗含大模型应用开发方向", "github": "GiveMeJob2026: 秋招正式批", "locations": ["全国"]}, {"id": "alibaba", "name": "阿里巴巴", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://talent.alibaba.com/campus/position-list?campusType=graduate", "note": "2027届8月4日启动，统一校招官网一站投递多个业务，通义大模型", "github": "Campus2026: 暑期实习", "locations": ["全国"]}, {"id": "baidu", "name": "百度", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://talent.baidu.com/jobs/campus", "note": "文心大模型，AIDU计划面向AI人才", "github": "GiveMeJob2026: 秋招正式批", "locations": ["北京", "上海", "深圳", "广州"]}, {"id": "meituan", "name": "美团", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://zhaopin.meituan.com/web/campus", "note": "北斗计划为技术专项，LongCat大模型", "github": "GiveMeJob2026: 秋招正式批", "locations": ["北京", "上海", "成都", "深圳", "杭州", "广州"]}, {"id": "jd", "name": "京东", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://campus.jd.com", "note": "2027届8月3日全面启动，技术/产品/采销等多方向", "github": "GiveMeJob2026: 提前批", "locations": ["全国"]}, {"id": "kuaishou", "name": "快手", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://campus.kuaishou.cn", "note": "KStar计划，可灵大模型，技术岗含大模型Agent方向", "github": "GiveMeJob2026: 秋招正式批", "locations": ["北京", "上海", "深圳", "杭州", "成都", "广州"]}, {"id": "xiaohongshu", "name": "小红书", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://job.xiaohongshu.com/campus/redstar", "note": "红星计划，技术岗含LLM应用开发", "github": "GiveMeJob2026: 秋招正式批", "locations": ["上海", "北京"]}, {"id": "pdd", "name": "拼多多", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://careers.pddglobalhr.com/campus/grad", "note": "27届秋招提前批已开启，含大模型infra、Agent开发方向", "github": "GiveMeJob2026: 秋招正式批", "locations": ["上海", "深圳"]}, {"id": "netease", "name": "网易", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://campus.163.com", "note": "2027届秋招内推已开启，雷火/有道/云音乐分线投递", "github": "GiveMeJob2026: 秋招正式批", "locations": ["杭州", "广州", "北京", "上海", "南京"]}, {"id": "bilibili", "name": "哔哩哔哩", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://jobs.bilibili.com/campus", "note": "2027届8月3日启动，B-UP顶尖技术人才项目面向AI领域", "github": "GiveMeJob2026: 秋招正式批", "locations": ["上海", "北京"]}, {"id": "didi", "name": "滴滴", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://campus.didiglobal.com", "note": "技术岗含大模型应用与自动驾驶方向", "github": "GiveMeJob2026: 秋招正式批", "locations": ["北京", "上海", "杭州", "成都", "深圳", "广州"]}, {"id": "mihoyo", "name": "米哈游", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类", "数学类"], "english": "无", "url": "https://jobs.mihoyo.com", "note": "2027届正式批8月启动，秋招每人只能投递1个岗位", "github": "GiveMeJob2026: 秋招正式批", "locations": ["上海"]}, {"id": "antgroup", "name": "蚂蚁集团", "industry": "互联网/AI", "type": "私企", "level": "集团公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://campus.antgroup.com", "note": "支付宝/网商银行/蚂蚁国际分线，含大模型安全与应用", "locations": ["杭州", "北京", "上海", "成都", "深圳", "重庆", "广州"]}, {"id": "tme", "name": "腾讯音乐", "industry": "互联网/AI", "type": "私企", "level": "一级子公司（腾讯控股）", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://join.tencentmusic.com", "note": "QQ音乐/全民K歌，技术岗含AI生成方向", "locations": ["深圳", "北京", "上海"]}, {"id": "ctrip", "name": "携程", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://careers.ctrip.com", "note": "技术岗含大模型应用（TripGenie）", "github": "GiveMeJob2026: 秋招正式批", "locations": ["上海", "北京"]}, {"id": "deepseek", "name": "DeepSeek（幻方量化）", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "硕士", "majors": ["计算机类", "电子信息类", "数学类"], "english": "无", "url": "https://www.high-flyer.cn", "note": "深度求索，大模型前沿研究，简历直投官网人才页", "locations": ["杭州", "北京", "上海"]}, {"id": "moonshot", "name": "月之暗面", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "硕士", "majors": ["计算机类", "电子信息类", "数学类"], "english": "无", "url": "https://moonshotai.jobs.feishu.cn/index", "note": "Kimi大模型，技术岗门槛高", "locations": ["北京", "上海"]}, {"id": "zhipu", "name": "智谱", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "硕士", "majors": ["计算机类", "电子信息类", "数学类"], "english": "无", "url": "https://zhipuai.jobs.feishu.cn/index", "note": "GLM系列大模型，Agent方向岗位多", "locations": ["北京", "上海"]}, {"id": "minimax", "name": "MiniMax", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "硕士", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://vrfi1sk8a0.jobs.feishu.cn/379481/", "note": "海螺AI/ABAB大模型", "github": "GiveMeJob2026: 秋招正式批", "locations": ["上海", "北京"]}, {"id": "baichuan", "name": "百川智能", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "硕士", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://www.baichuan-ai.com/join", "note": "医疗+大模型方向", "locations": ["北京", "上海"]}, {"id": "stepfun", "name": "阶跃星辰", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "硕士", "majors": ["计算机类", "电子信息类", "数学类"], "english": "无", "url": "https://stepfun.jobs.feishu.cn/index", "note": "Step系列多模态大模型", "locations": ["上海", "北京"]}, {"id": "sensetime", "name": "商汤科技", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://www.sensetime.com/cn/join-us", "note": "日日新大模型，上市AI公司", "locations": ["上海", "北京", "深圳", "杭州", "成都", "西安", "青岛"]}, {"id": "megvii", "name": "旷视科技", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://app.mokahr.com/campus_apply/megviihr/38642#/", "note": "Brain++平台，CV/大模型方向", "github": "GiveMeJob2026: 秋招正式批", "locations": ["北京", "杭州", "上海", "成都", "深圳"]}, {"id": "iflytek", "name": "科大讯飞", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://campus.iflytek.com", "note": "星火大模型，飞星计划/非凡计划专项", "github": "GiveMeJob2026: 秋招正式批", "locations": ["合肥", "北京", "上海", "深圳", "成都", "西安", "武汉", "天津", "青岛", "长沙"]}, {"id": "momenta", "name": "Momenta", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "硕士", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://www.momenta.cn/careers", "note": "自动驾驶量产方案，飞轮大模型", "github": "GiveMeJob2026: 秋招正式批", "locations": ["北京", "上海", "苏州", "广州", "深圳"]}, {"id": "weride", "name": "文远知行", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "硕士", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://www.weride.ai/zh/careers", "note": "Robotaxi，已上市", "github": "GiveMeJob2026: 秋招正式批", "locations": ["广州", "北京", "上海"]}, {"id": "ponyai", "name": "小马智行", "industry": "互联网/AI", "type": "私企", "level": "总公司", "degree": "硕士", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://www.pony.ai/join", "note": "Robotaxi，已上市", "github": "GiveMeJob2026: 秋招正式批", "locations": ["北京", "广州", "深圳", "上海"]}, {"id": "huawei", "name": "华为", "industry": "智能硬件与消费电子", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://career.huawei.com/reccampportal/portal5/campus-recruitment.html", "note": "天才少年计划，昇腾/盘古大模型，2012实验室", "github": "GiveMeJob2026: 秋招正式批", "locations": ["全国"]}, {"id": "honor", "name": "荣耀", "industry": "智能硬件与消费电子", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://career.hihonor.com", "note": "深圳国资参股混合所有制，端侧AI（MagicOS）方向", "github": "GiveMeJob2026: 秋招正式批", "locations": ["深圳", "北京", "上海", "西安", "成都", "南京"]}, {"id": "xiaomi", "name": "小米", "industry": "智能硬件与消费电子", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://xiaomi.jobs.f.mioffice.cn/campus/", "note": "小米大模型，澎湃OS，人车家全生态", "github": "GiveMeJob2026: 秋招正式批", "locations": ["北京", "上海", "深圳", "南京", "武汉", "成都", "西安", "杭州", "广州"]}, {"id": "oppo", "name": "OPPO", "industry": "智能硬件与消费电子", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://careers.oppo.com", "note": "端侧大模型（AndesGPT）", "github": "GiveMeJob2026: 秋招正式批", "locations": ["深圳", "东莞", "成都", "西安", "北京", "上海", "杭州", "南京"]}, {"id": "vivo", "name": "vivo", "industry": "智能硬件与消费电子", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://hr.vivo.com", "note": "蓝心大模型，AI手机方向", "github": "Campus2026: 春季校园招聘&amp;暑期实习", "locations": ["深圳", "东莞", "南京", "杭州", "北京", "上海", "成都", "西安"]}, {"id": "dji", "name": "大疆", "industry": "智能硬件与消费电子", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类", "自动化类"], "english": "CET-4", "url": "https://we.dji.com", "note": "无人机/机器视觉/具身智能", "github": "GiveMeJob2026: 提前批", "locations": ["深圳", "上海", "北京", "西安"]}, {"id": "tplink", "name": "TP-LINK", "industry": "智能硬件与消费电子", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://www.tp-link.com.cn/aboutus/careers/campus.html", "note": "网络设备，提前批启动早", "locations": ["深圳", "北京"]}, {"id": "insta360", "name": "影石Insta360", "industry": "智能硬件与消费电子", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://www.insta360.com/career", "note": "2027届秋招已启动，全景相机/AI影像，工作地深圳/上海", "github": "GiveMeJob2026: 秋招正式批", "locations": ["深圳", "上海", "珠海"]}, {"id": "hikvision", "name": "海康威视", "industry": "智能硬件与消费电子", "type": "国企", "level": "一级子公司（中电科控股上市公司）", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://campushr.hikvision.com", "note": "观澜大模型，安防龙头，中电科旗下", "locations": ["杭州", "武汉", "西安", "成都", "上海", "北京", "南京", "重庆", "石家庄", "广州", "深圳"]}, {"id": "hisense", "name": "海信集团", "industry": "智能硬件与消费电子", "type": "国企", "level": "集团公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "CET-4", "url": "https://hisense.zhiye.com", "note": "青岛国资，显示/家电/芯片多板块", "locations": ["青岛", "济南", "深圳", "上海", "成都", "西安"]}, {"id": "tcl", "name": "TCL科技", "industry": "智能硬件与消费电子", "type": "国企", "level": "集团公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://join.tcl.com", "note": "混合所有制，华星面板/中环半导体", "locations": ["深圳", "惠州", "广州", "武汉", "成都", "西安", "苏州", "无锡"]}, {"id": "changhong", "name": "四川长虹", "industry": "智能硬件与消费电子", "type": "国企", "level": "集团公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://job.changhong.com", "note": "四川国资，成都绵阳本地，家电/军工电子", "locations": ["成都", "绵阳"]}, {"id": "boe", "name": "京东方", "industry": "智能硬件与消费电子", "type": "国企", "level": "集团公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://job.boe.com", "note": "北京国资，半导体显示龙头", "locations": ["北京", "成都", "合肥", "武汉", "苏州", "福州", "重庆", "西安", "青岛", "南京", "无锡"]}, {"id": "chinamobile", "name": "中国移动", "industry": "通信运营商", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["电子信息类", "计算机类"], "english": "CET-4", "url": "https://job.10086.cn", "note": "集团总部/研究院多要求硕士，省公司本科可投，成都都有岗", "locations": ["全国"]}, {"id": "cmri", "name": "中国移动研究院", "industry": "通信运营商", "type": "央企", "level": "集团直属研究院", "degree": "硕士", "majors": ["电子信息类", "计算机类"], "english": "CET-4", "url": "https://job.10086.cn", "note": "九天大模型/6G研究，硕士起点", "locations": ["北京"]}, {"id": "migu", "name": "咪咕文化", "industry": "通信运营商", "type": "央企", "level": "一级子公司（移动全资）", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "CET-4", "url": "https://job.migu.cn", "note": "数字内容/视频AI方向", "locations": ["北京", "上海", "南京", "成都", "厦门", "杭州", "广州"]}, {"id": "cmiot", "name": "中移物联网", "industry": "通信运营商", "type": "央企", "level": "一级子公司（移动全资）", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "CET-4", "url": "https://iot.10086.cn", "note": "OneNET平台，重庆/成都", "locations": ["重庆", "成都"]}, {"id": "chinatelecom", "name": "中国电信", "industry": "通信运营商", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["电子信息类", "计算机类"], "english": "CET-4", "url": "https://job.chinatelecom.cn", "note": "星辰大模型，研究院/数字智能科技分公司多要求硕士", "github": "GiveMeJob2026: 秋招正式批", "locations": ["全国"]}, {"id": "ctyun", "name": "天翼云", "industry": "通信运营商", "type": "央企", "level": "一级子公司（电信控股）", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "CET-4", "url": "https://www.ctyun.cn/joinus", "note": "国云，云智一体方向", "locations": ["北京", "上海", "广州", "成都", "厦门"]}, {"id": "chinaunicom", "name": "中国联通", "industry": "通信运营商", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["电子信息类", "计算机类"], "english": "CET-4", "url": "https://job.chinaunicom.cn", "note": "总部部分岗位要求硕士，省分公司本科可投", "locations": ["全国"]}, {"id": "unitech", "name": "联通数字科技", "industry": "通信运营商", "type": "央企", "level": "一级子公司（联通全资）", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "CET-4", "url": "https://job.chinaunicom.cn", "note": "联通数科，系统集成/云/大数据方向，从集团入口投递", "locations": ["北京"]}, {"id": "casc", "name": "中国航天科技集团", "industry": "航天航空与军工", "type": "央企", "level": "集团总部", "degree": "硕士", "majors": ["电子信息类", "计算机类", "自动化类"], "english": "CET-4", "url": "https://www.spacetalent.com.cn", "note": "中国航天人才网统一入口，一院/五院/八院等院所多要求硕士，部分涉密岗需政审", "locations": ["北京", "上海", "西安", "成都", "天津", "武汉", "南京", "兰州", "太原"]}, {"id": "casic", "name": "中国航天科工集团", "industry": "航天航空与军工", "type": "央企", "level": "集团总部", "degree": "硕士", "majors": ["电子信息类", "计算机类", "自动化类"], "english": "CET-4", "url": "https://casic.zhiye.com", "note": "防御装备/信息技术，二院/十院等院所岗", "locations": ["北京", "武汉", "南京", "贵阳", "成都", "西安", "沈阳"]}, {"id": "avic", "name": "中国航空工业集团", "industry": "航天航空与军工", "type": "央企", "level": "集团总部", "degree": "硕士", "majors": ["电子信息类", "计算机类", "自动化类"], "english": "CET-4", "url": "https://avic.zhiye.com", "note": "航空工业，成飞/成发等在川单位多", "locations": ["北京", "成都", "西安", "沈阳", "哈尔滨", "南昌", "汉中"]}, {"id": "aecc", "name": "中国航发", "industry": "航天航空与军工", "type": "央企", "level": "集团总部", "degree": "硕士", "majors": ["电子信息类", "自动化类", "机械类"], "english": "CET-4", "url": "https://www.aecc.cn", "note": "航空发动机，中国航发研究院及各所", "locations": ["北京", "株洲", "无锡", "成都", "沈阳", "西安", "贵阳"]}, {"id": "cssc", "name": "中国船舶集团", "industry": "航天航空与军工", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["电子信息类", "计算机类"], "english": "CET-4", "url": "https://cssc.zhiye.com", "note": "各研究所（七院/七〇X所等）招电子信息类", "locations": ["北京", "上海", "武汉", "大连", "广州", "重庆", "南京", "昆明"]}, {"id": "norinco", "name": "中国兵器工业集团", "industry": "航天航空与军工", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["电子信息类", "计算机类", "机械类"], "english": "CET-4", "url": "https://www.norincogroup.com.cn", "note": "北方工业相关院所，部分岗位要求党员", "locations": ["北京", "西安", "南京", "包头", "太原", "沈阳", "哈尔滨", "长春", "成都", "重庆"]}, {"id": "cnnc", "name": "中国核工业集团", "industry": "航天航空与军工", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["电子信息类", "计算机类", "电气类"], "english": "CET-4", "url": "https://cnnc.zhiye.com", "note": "核动力院/原子能院等在川单位多，涉密岗需政审", "locations": ["北京", "成都", "绵阳", "兰州", "太原", "西安"]}, {"id": "cetc", "name": "中国电科（CETC）", "industry": "航天航空与军工", "type": "央企", "level": "集团总部", "degree": "硕士", "majors": ["电子信息类", "计算机类"], "english": "CET-4", "url": "https://cetc.zhiye.com", "note": "14所/28所/29所/36所等研究所统一入口，电子信息类需求大，成都单位多", "locations": ["北京", "南京", "成都", "西安", "合肥", "石家庄", "武汉", "杭州", "嘉兴", "广州", "深圳"]}, {"id": "cec", "name": "中国电子（CEC）", "industry": "航天航空与军工", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "CET-4", "url": "https://cec.zhiye.com", "note": "信创国家队，旗下中国软件/达梦/麒麟", "locations": ["北京", "深圳", "武汉", "长沙", "天津", "珠海", "南京", "上海", "成都"]}, {"id": "cambricon", "name": "寒武纪", "industry": "半导体与集成电路", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://www.cambricon.com/careers", "note": "2027届8月6日启动，AI芯片，工作地北京/上海/深圳/合肥/西安/南京", "github": "GiveMeJob2026: 秋招正式批", "locations": ["北京", "上海", "深圳", "合肥", "西安", "南京"]}, {"id": "smic", "name": "中芯国际", "industry": "半导体与集成电路", "type": "国企", "level": "总公司", "degree": "本科", "majors": ["电子信息类"], "english": "CET-4", "url": "https://career.smic.com.cn", "note": "晶圆代工龙头，国资控股，上海/北京/深圳", "locations": ["上海", "北京", "深圳", "天津"]}, {"id": "huahong", "name": "华虹集团", "industry": "半导体与集成电路", "type": "国企", "level": "集团公司", "degree": "本科", "majors": ["电子信息类"], "english": "CET-4", "url": "https://www.huahong.com.cn", "note": "上海国资，特色工艺晶圆代工", "locations": ["上海", "无锡"]}, {"id": "jcet", "name": "长电科技", "industry": "半导体与集成电路", "type": "国企", "level": "总公司", "degree": "本科", "majors": ["电子信息类"], "english": "CET-4", "url": "https://www.jcetglobal.com/careers", "note": "国家大基金控股，封测龙头", "locations": ["江阴", "上海", "北京", "深圳", "苏州", "无锡"]}, {"id": "unisoc", "name": "紫光展锐", "industry": "半导体与集成电路", "type": "国企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "CET-4", "url": "https://www.unisoc.com/joinus", "note": "国资控股，手机芯片设计", "locations": ["上海", "北京", "深圳", "成都", "南京", "西安", "杭州", "天津"]}, {"id": "gigadevice", "name": "兆易创新", "industry": "半导体与集成电路", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://www.gigadevice.com/careers", "note": "存储/MCU芯片设计", "github": "GiveMeJob2026: 提前批", "locations": ["北京", "上海", "合肥", "苏州", "深圳", "西安"]}, {"id": "inspur", "name": "浪潮集团", "industry": "软件与信创", "type": "国企", "level": "集团公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "CET-4", "url": "https://career.inspur.com", "note": "山东国资，服务器/云/海若大模型", "locations": ["济南", "北京", "天津", "西安", "上海", "郑州", "成都", "重庆", "南京"]}, {"id": "sugon", "name": "中科曙光", "industry": "软件与信创", "type": "国企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "CET-4", "url": "https://www.sugon.com/joinus", "note": "中科院背景，算力/智算中心", "locations": ["北京", "天津", "苏州", "合肥", "深圳"]}, {"id": "zte", "name": "中兴通讯", "industry": "软件与信创", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "CET-4", "url": "https://job.zte.com.cn", "note": "通信设备，无线/算力/终端，深圳/南京/西安/成都", "github": "GiveMeJob2026: 秋招正式批", "locations": ["深圳", "南京", "西安", "上海", "成都", "北京", "长沙", "广州", "武汉"]}, {"id": "sangfor", "name": "深信服", "industry": "软件与信创", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "CET-4", "url": "https://hr.sangfor.com/campucompon/schoolRecruitment", "note": "2027届全球校招已开启，安全/GPT智算", "github": "GiveMeJob2026: 秋招正式批", "locations": ["深圳", "长沙", "北京", "上海", "成都", "南京", "西安", "广州"]}, {"id": "qianxin", "name": "奇安信", "industry": "软件与信创", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "CET-4", "url": "https://campus.qianxin.com", "note": "网络安全，北京/成都", "locations": ["北京", "上海", "广州", "成都", "西安", "武汉", "南京"]}, {"id": "qihoo360", "name": "360", "industry": "软件与信创", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://hr.360.cn", "note": "纳米AI搜索/安全大模型", "github": "GiveMeJob2026: 秋招正式批", "locations": ["北京", "上海"]}, {"id": "kingsoft", "name": "金山办公", "industry": "软件与信创", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://join.wps.cn", "note": "WPS AI，珠海/北京/武汉/成都", "locations": ["珠海", "北京", "武汉", "广州", "深圳", "成都", "西安", "杭州"]}, {"id": "yonyou", "name": "用友", "industry": "软件与信创", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://career.yonyou.com", "note": "企业软件/YonGPT", "github": "GiveMeJob2026: 秋招正式批", "locations": ["北京", "上海", "深圳", "杭州", "成都", "广州", "南京", "武汉", "西安"]}, {"id": "dameng", "name": "达梦数据库", "industry": "软件与信创", "type": "央企", "level": "一级子公司（中国电子旗下）", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "CET-4", "url": "https://www.dameng.com/joinus", "note": "国产数据库第一股，武汉为主", "locations": ["武汉", "北京", "上海", "苏州"]}, {"id": "kylin", "name": "麒麟软件", "industry": "软件与信创", "type": "央企", "level": "一级子公司（中国电子旗下）", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "CET-4", "url": "https://www.kylinos.cn/joinus", "note": "国产操作系统（银河麒麟），天津/北京/上海", "locations": ["天津", "北京", "上海", "长沙", "广州", "深圳", "南京", "西安", "郑州"]}, {"id": "taiji", "name": "太极股份", "industry": "软件与信创", "type": "央企", "level": "一级子公司（中电科旗下）", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "CET-4", "url": "https://www.taiji.com.cn/joinus", "note": "政务信息化/信创集成，北京为主", "locations": ["北京", "天津", "上海", "广州"]}, {"id": "sgcc", "name": "国家电网", "industry": "能源电力", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["电气类", "电子信息类", "计算机类"], "english": "CET-4", "url": "https://zhaopin.sgcc.com.cn", "note": "两批次招聘（提前批+一批），信通产业集团/国网四川招通信与计算机", "locations": ["全国"]}, {"id": "csg", "name": "南方电网", "industry": "能源电力", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["电气类", "电子信息类", "计算机类"], "english": "CET-4", "url": "https://zhaopin.csg.cn", "note": "数字电网研究院招计算机/电子信息类", "locations": ["广州", "深圳", "昆明", "贵阳", "南宁", "海口", "佛山", "东莞", "珠海", "惠州"]}, {"id": "chng", "name": "中国华能", "industry": "能源电力", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["电气类", "电子信息类"], "english": "CET-4", "url": "https://job.chng.com.cn", "note": "信息中心/西安热工院招IT类", "locations": ["全国"]}, {"id": "chdt", "name": "中国大唐", "industry": "能源电力", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["电气类", "电子信息类"], "english": "CET-4", "url": "https://zhaopin.chdt.com.cn", "note": "各省级公司+科研院", "locations": ["全国"]}, {"id": "chd", "name": "中国华电", "industry": "能源电力", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["电气类", "电子信息类"], "english": "CET-4", "url": "https://zhaopin.chd.com.cn", "note": "电科公司/清洁能源板块", "locations": ["全国"]}, {"id": "spic", "name": "国家电投", "industry": "能源电力", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["电气类", "电子信息类"], "english": "CET-4", "url": "https://zhaopin.spic.com.cn", "note": "中央研究院/五凌电力等子企业", "locations": ["全国"]}, {"id": "cgn", "name": "中广核", "industry": "能源电力", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["电气类", "电子信息类"], "english": "CET-4", "url": "https://campus.cgnpc.com.cn", "note": "白鹭计划，大亚湾/防城港等基地+研究院", "locations": ["深圳", "北京", "上海", "惠州", "防城港", "宁德", "大连"]}, {"id": "cnpc", "name": "中国石油", "industry": "能源电力", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["不限"], "english": "CET-4", "url": "https://zhaopin.cnpc.com.cn", "note": "昆仑数智（原中油瑞飞）招计算机/电子信息类，各省油田招通用岗", "locations": ["全国"]}, {"id": "sinopec", "name": "中国石化", "industry": "能源电力", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["不限"], "english": "CET-4", "url": "https://job.sinopec.com", "note": "石化盈科/催化剂公司等招IT类，各省分公司通用岗", "locations": ["全国"]}, {"id": "cnooc", "name": "中国海油", "industry": "能源电力", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["不限"], "english": "CET-4", "url": "https://join.cnooc.com.cn", "note": "中海油信息科技公司招IT类", "locations": ["北京", "天津", "深圳", "湛江", "上海"]}, {"id": "icbc", "name": "工商银行", "industry": "金融银行", "type": "央企", "level": "总行", "degree": "本科", "majors": ["不限"], "english": "CET-4", "url": "https://job.icbc.com.cn", "note": "总行信息科技岗多要求硕士，软件开发中心（珠海/广州/上海/北京/成都）本科可投", "locations": ["全国"]}, {"id": "abchina", "name": "农业银行", "industry": "金融银行", "type": "央企", "level": "总行", "degree": "本科", "majors": ["不限"], "english": "CET-4", "url": "https://job.abchina.com", "note": "2027届校招已启动，研发中心（北京/上海/天津/成都/西安）规模大", "locations": ["全国"]}, {"id": "boc", "name": "中国银行", "industry": "金融银行", "type": "央企", "level": "总行", "degree": "本科", "majors": ["不限"], "english": "CET-4", "url": "https://www.boc.cn/joinus", "note": "总行信息科技岗部分要求CET-6，软件中心（北京/深圳/西安/合肥）本科可投", "github": "Campus2026: 暑期实习", "locations": ["全国"]}, {"id": "ccb", "name": "建设银行", "industry": "金融银行", "type": "央企", "level": "总行", "degree": "本科", "majors": ["不限"], "english": "CET-4", "url": "http://job.ccb.com", "note": "总行直营机构+数据中心，成都/武汉有基地", "locations": ["全国"]}, {"id": "bankcomm", "name": "交通银行", "industry": "金融银行", "type": "央企", "level": "总行", "degree": "本科", "majors": ["不限"], "english": "CET-4", "url": "https://job.bankcomm.com", "note": "总行金融科技岗+各省分行", "github": "GiveMeJob2026: 秋招正式批", "locations": ["全国"]}, {"id": "psbc", "name": "邮储银行", "industry": "金融银行", "type": "央企", "level": "总行", "degree": "本科", "majors": ["不限"], "english": "CET-4", "url": "https://job.psbc.com", "note": "邮政集团旗下，总行信息科技岗+各省分行", "locations": ["全国"]}, {"id": "cdb", "name": "国家开发银行", "industry": "金融银行", "type": "央企", "level": "总行", "degree": "硕士", "majors": ["不限"], "english": "CET-6", "url": "https://www.cdb.com.cn", "note": "政策性银行，英语要求CET-6，总行+省分行", "locations": ["全国"]}, {"id": "cmb", "name": "招商银行", "industry": "金融银行", "type": "国企", "level": "总行", "degree": "本科", "majors": ["不限"], "english": "CET-4", "url": "https://career.cmbchina.com", "note": "招商局集团旗下，金融科技岗（招银网络科技）规模大，深圳/成都/杭州", "github": "GiveMeJob2026: 秋招正式批", "locations": ["全国"]}, {"id": "chinalife", "name": "中国人寿", "industry": "金融银行", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["不限"], "english": "CET-4", "url": "https://campus.chinalife.com.cn", "note": "寿险总部/财险/资产公司，数据中心招IT类", "locations": ["全国"]}, {"id": "byd", "name": "比亚迪", "industry": "汽车与智能制造", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类", "机械类", "电气类"], "english": "无", "url": "https://job.byd.com", "note": "校招规模大（数万人），深圳/西安/长沙，智能化研究院", "github": "GiveMeJob2026: 秋招正式批", "locations": ["深圳", "西安", "长沙", "常州", "合肥", "郑州", "成都", "重庆", "北京", "上海", "惠州"]}, {"id": "lixiang", "name": "理想汽车", "industry": "汽车与智能制造", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://www.lixiang.com/about/joinus", "note": "智驾/大模型（Mind GPT）/基座模型方向", "github": "Campus2026: 日常实习", "locations": ["北京", "上海", "常州"]}, {"id": "nio", "name": "蔚来", "industry": "汽车与智能制造", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://nio.com/careers", "note": "NOMI/神玑NX9031芯片方向", "github": "GiveMeJob2026: 秋招正式批", "locations": ["上海", "合肥", "北京", "南京"]}, {"id": "xpeng", "name": "小鹏汽车", "industry": "汽车与智能制造", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://job.xpeng.com", "note": "AI智驾/图灵芯片，广州为主", "github": "GiveMeJob2026: 秋招正式批", "locations": ["广州", "北京", "上海", "深圳", "武汉"]}, {"id": "faw", "name": "中国一汽", "industry": "汽车与智能制造", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["计算机类", "电子信息类", "机械类"], "english": "CET-4", "url": "https://faw-job.faw.cn", "note": "红旗品牌，一汽解放/一汽富维等子公司，长春为主", "locations": ["长春", "北京", "天津", "青岛"]}, {"id": "dfm", "name": "东风汽车", "industry": "汽车与智能制造", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["计算机类", "电子信息类", "机械类"], "english": "CET-4", "url": "https://job.dfmc.com.cn", "note": "岚图/猛士等品牌，武汉十堰为主", "locations": ["武汉", "十堰", "襄阳", "广州"]}, {"id": "changan", "name": "长安汽车", "industry": "汽车与智能制造", "type": "央企", "level": "一级子公司（兵装集团旗下）", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "CET-4", "url": "https://changan.zhiye.com", "note": "长安科技智能化团队，重庆为主", "locations": ["重庆", "北京"]}, {"id": "jhr", "name": "经纬恒润", "industry": "汽车与智能制造", "type": "私企", "level": "总公司", "degree": "本科", "majors": ["计算机类", "电子信息类", "自动化类"], "english": "CET-4", "url": "https://www.jingweihengrun.com/careers", "note": "2027届校招已启动，汽车电子/自动驾驶，北京/天津/成都等地", "github": "GiveMeJob2026: 提前批", "locations": ["北京", "天津", "南京", "上海", "深圳", "重庆", "武汉", "成都", "西安", "南昌", "南通"]}, {"id": "caict", "name": "中国信通院", "industry": "科研院所", "type": "事业单位", "level": "工信部直属研究院", "degree": "硕士", "majors": ["电子信息类", "计算机类"], "english": "CET-6", "url": "https://www.caict.ac.cn", "note": "人工智能研究所/大模型评测，北京为主，部分岗位英语要求CET-6", "locations": ["北京", "上海", "深圳", "广州", "南京", "成都", "西安"]}, {"id": "shlab", "name": "上海人工智能实验室", "industry": "科研院所", "type": "事业单位", "level": "上海市属科研机构", "degree": "硕士", "majors": ["计算机类", "电子信息类", "数学类"], "english": "无", "url": "https://www.shlab.org.cn/joinus", "note": "书生大模型/浦江实验室，科研与工程岗都招", "locations": ["上海"]}, {"id": "zhejianglab", "name": "之江实验室", "industry": "科研院所", "type": "事业单位", "level": "浙江省属科研机构", "degree": "硕士", "majors": ["计算机类", "电子信息类"], "english": "CET-4", "url": "https://www.zhejianglab.org/joinus", "note": "智能计算/天枢大模型，杭州", "locations": ["杭州"]}, {"id": "pcl", "name": "鹏城实验室", "industry": "科研院所", "type": "事业单位", "level": "深圳市属科研机构", "degree": "硕士", "majors": ["计算机类", "电子信息类"], "english": "CET-4", "url": "https://www.pcl.ac.cn/joinus", "note": "鹏城云脑/大模型，深圳", "locations": ["深圳"]}, {"id": "crrc", "name": "中国中车", "industry": "轨道交通与基建", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["计算机类", "电子信息类", "机械类"], "english": "CET-4", "url": "https://job.csrgc.com.cn", "note": "四方股份/株洲所等子公司，株洲所数智方向招AI", "locations": ["株洲", "青岛", "北京", "常州", "成都", "武汉", "南京", "西安", "大连", "重庆"]}, {"id": "crec", "name": "中国中铁", "industry": "轨道交通与基建", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["不限"], "english": "CET-4", "url": "https://campus.crec.cn", "note": "中铁信科招IT类，各工程局通用岗需求大", "locations": ["全国"]}, {"id": "crcc", "name": "中国铁建", "industry": "轨道交通与基建", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["不限"], "english": "CET-4", "url": "https://zhaopin.crcc.cn", "note": "铁建重工/城建集团等子公司", "locations": ["全国"]}, {"id": "cscec", "name": "中国建筑", "industry": "轨道交通与基建", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["不限"], "english": "CET-4", "url": "https://job.cscec.com", "note": "中建数科招IT类，各工程局需求大", "locations": ["全国"]}, {"id": "cccc", "name": "中国交建", "industry": "轨道交通与基建", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["不限"], "english": "CET-4", "url": "https://job.ccccltd.cn", "note": "中交信科招IT类，疏浚/公路等板块", "locations": ["全国"]}, {"id": "sctobacco", "name": "中国烟草（四川中烟）", "industry": "烟草邮政与综合", "type": "央企", "level": "省级公司（总公司直属）", "degree": "本科", "majors": ["不限"], "english": "CET-4", "url": "https://www.iguopin.com", "note": "国聘网搜索“四川中烟”，成都本地，竞争极激烈，待遇好", "locations": ["成都"]}, {"id": "chinapost", "name": "中国邮政集团", "industry": "烟草邮政与综合", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["不限"], "english": "CET-4", "url": "https://chinapost.jobsrm.com", "note": "中邮信息科技（合肥/北京）招IT类，各省分公司通用岗", "github": "GiveMeJob2026: 秋招正式批", "locations": ["全国"]}, {"id": "crc", "name": "华润集团", "industry": "烟草邮政与综合", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["不限"], "english": "CET-4", "url": "https://campus.crc.com.cn", "note": "华润数科招IT类，万家/置地/啤酒等板块通用岗", "locations": ["深圳", "北京", "上海", "武汉", "重庆"]}, {"id": "cmhk", "name": "招商局集团", "industry": "烟草邮政与综合", "type": "央企", "level": "集团总部", "degree": "本科", "majors": ["不限"], "english": "CET-4", "url": "https://job.cmhk.com", "note": "招商金科/招商公路/招商轮船等板块", "locations": ["深圳", "北京", "上海", "武汉", "重庆"]}, {"id": "gh_微软", "name": "微软", "industry": "新发现（待归类）", "type": "外企", "level": "中国区", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://jobs.careers.microsoft.com/global/en/search?lc=China&lc=Hong%20Kong%20SAR&lc=Taiwan&exp=Students%20and%20graduates&et=Graduate&l=en_us&pg=1&pgSz=20&o=Relevance&flt=true", "note": "来自Campus2026汇总（状态：校招正式批），请点击官网链接核验并自行判断是否投递 · 外企，技术岗一般要求英语口语能力", "github": "Campus2026: 暑期实习", "locations": ["北京", "上海", "苏州"]}, {"id": "gh_苹果", "name": "苹果", "industry": "新发现（待归类）", "type": "外企", "level": "中国区", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://jobs.apple.com/zh-cn/search?location=china-mainland", "note": "来自Campus2026汇总（状态：校招正式批），请点击官网链接核验并自行判断是否投递 · 外企，技术岗一般要求英语口语能力", "github": "Campus2026: 暑期实习", "locations": ["北京", "上海", "深圳"]}, {"id": "gh_英特尔", "name": "英特尔", "industry": "新发现（待归类）", "type": "外企", "level": "中国区", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://chinacampus.jobs.intel.cn/", "note": "来自Campus2026汇总（状态：校招正式批），请点击官网链接核验并自行判断是否投递 · 外企，技术岗一般要求英语口语能力", "github": "Campus2026: 暑期实习", "locations": ["上海", "北京", "成都", "深圳"]}, {"id": "gh_IBM", "name": "IBM", "industry": "新发现（待归类）", "type": "外企", "level": "中国区", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://careers.ibm.com/job/search", "note": "来自Campus2026汇总（状态：校招正式批），请点击官网链接核验并自行判断是否投递 · 外企，技术岗一般要求英语口语能力", "github": "Campus2026: 暑期实习", "locations": ["北京", "上海"]}, {"id": "gh_高通", "name": "高通", "industry": "新发现（待归类）", "type": "外企", "level": "中国区", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://www.qualcomm.cn/company/careers", "note": "来自Campus2026汇总（状态：校招正式批），请点击官网链接核验并自行判断是否投递 · 外企，技术岗一般要求英语口语能力", "github": "Campus2026: 暑期实习", "locations": ["北京", "上海", "深圳", "西安"]}, {"id": "gh_戴尔", "name": "戴尔", "industry": "新发现（待归类）", "type": "外企", "level": "中国区", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://jobs.dell.com/search-jobs/China", "note": "来自Campus2026汇总（状态：校招正式批），请点击官网链接核验并自行判断是否投递 · 外企，技术岗一般要求英语口语能力", "github": "Campus2026: 暑期实习", "locations": ["上海", "北京", "厦门"]}, {"id": "gh_完美世界", "name": "完美世界", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://recruit.games.wanmei.com/campus-recruitment/perfect-world/94767/#/", "note": "来自Campus2026汇总（状态：招聘中），请点击官网链接核验并自行判断是否投递", "github": "GiveMeJob2026: 秋招正式批"}, {"id": "gh_叠纸", "name": "叠纸", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://career.papegames.com/campus/position/list?keywords=&category=&location=&project=&type=&job_hot_flag=&current=1&limit=10&functionCategory=&tag=", "note": "来自Campus2026汇总（状态：招聘中），请点击官网链接核验并自行判断是否投递", "github": "Campus2026: 招聘中"}, {"id": "gh_联想", "name": "联想", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://talent.lenovo.com.cn/position?projectType=1", "note": "来自Campus2026汇总（状态：招聘中），请点击官网链接核验并自行判断是否投递", "github": "GiveMeJob2026: 秋招正式批"}, {"id": "gh_吉利", "name": "吉利", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://campus.geely.com/campus-recruitment/geely/78436/#/jobs", "note": "来自Campus2026汇总（状态：招聘中），请点击官网链接核验并自行判断是否投递", "github": "Campus2026: 日常实习"}, {"id": "gh_平安银行", "name": "平安银行", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://campus.pingan.com/pab", "note": "来自Campus2026汇总（状态：招聘中），请点击官网链接核验并自行判断是否投递", "github": "Campus2026: 暑期实习"}, {"id": "gh_北森", "name": "北森", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://beisen.zhiye.com/campus/jobs", "note": "来自Campus2026汇总（状态：招聘中），请点击官网链接核验并自行判断是否投递", "github": "Campus2026: 暑期实习"}, {"id": "gh_金山软件", "name": "金山软件", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://join.wps.cn/campus-recruitment/wps/41436#/", "note": "来自Campus2026汇总（状态：招聘中），请点击官网链接核验并自行判断是否投递", "github": "Campus2026: 日常实习"}, {"id": "gh_七牛云", "name": "七牛云", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://campus.qiniu.com/campus/jobs", "note": "来自Campus2026汇总（状态：招聘中），请点击官网链接核验并自行判断是否投递", "github": "Campus2026: 日常实习"}, {"id": "gh_帆软", "name": "帆软", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://join.fanruan.com/", "note": "来自Campus2026汇总（状态：招聘中），请点击官网链接核验并自行判断是否投递", "github": "Campus2026: 日常实习"}, {"id": "gh_全灵", "name": "全灵", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://www.zhipin.com/gongsi/job/fb232170d51123f71X192N-8FlA~.html?ka=seo_companys_open_joblist", "note": "来自Campus2026汇总（状态：日常实习），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_中控信息", "name": "中控信息", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://app.mokahr.com/campus-recruitment/zkxx/72098#/", "note": "来自Campus2026汇总（状态：日常实习），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_smartx", "name": "smartx", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://app.mokahr.com/campus_apply/smartx/4183#/jobs?zhineng=111480", "note": "来自Campus2026汇总（状态：日常实习），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_作业帮", "name": "作业帮", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://app.mokahr.com/campus-recruitment/zuoyebang/39595?sourceToken=4c8b67982f289510ebc037901737889f#/", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_淘天", "name": "淘天", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://talent.taotian.com/campus/position-list?campusType=star", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_美图", "name": "美图", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://campus.meitu.com/campus-recruitment/meitu/54138/#/", "note": "来自GiveMeJob2026汇总（状态：提前批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_虹软", "name": "虹软", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://www.arcsoft.com.cn/job/JobList.html", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_高德", "name": "高德", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://mp.weixin.qq.com/s/_L7Rm0wzDJ5hw3qdCpULxA", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_地平线", "name": "地平线", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://wecruit.hotjob.cn/SU64819a4f2f9d2433ba8b043a/pb/custom.html?parentKey=section_0&pageType=customize_section_0#/", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_阿里控股", "name": "阿里控股", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://talent-holding.alibaba.com/campus/home?lang=zh", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_阿里云", "name": "阿里云", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://careers.aliyun.com/campus/home?lang=zh", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_Shopee", "name": "Shopee", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://app.mokahr.com/campus-recruitment/shopee/2962?sourceToken=3d71cda2dfc25990838ffbc083f74d52#/", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_唯品会", "name": "唯品会", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://app-tc.mokahr.com/campus-recruitment/vipshophr/10039?sourceToken=d7b00ea2471aaddd55b3f402bb4fcc19&previewKey=5a77f111a2994afc9669a3d68a8d050f139d9b6d4aa142029d3a9f20a6eba005#/jobs", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_得物", "name": "得物", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://campus.dewu.com/578078", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_顺丰", "name": "顺丰", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://campus.sf-express.com/#/homePage", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_饿了么", "name": "饿了么", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://talent.ele.me/campus/position-list?campusType=freshman&lang=zh", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_搜狐", "name": "搜狐集团", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://app.mokahr.com/campus-recruitment/sohu/5682?sourceToken=b74e8a9dc0050254f9ae3f3c501d21bb#/", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递", "github": "GiveMeJob2026: 秋招正式批"}, {"id": "gh_万得", "name": "万得", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://www.wind.com.cn/portal/zh/JoinUs/index.html", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_度小满", "name": "度小满", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://app.mokahr.com/campus-recruitment/duxiaoman/74050?sourceToken=883e5eabca169711d4fd5fececa7e6c7#/", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_SHEIN", "name": "SHEIN", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://careers.shein.cn/Students-&-Graduates", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_三未信安", "name": "三未信安", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://www.sansec.com.cn/position.html", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_韶音", "name": "韶音", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://app.mokahr.com/campus_apply/aftershokzhr/36940?recommendCode=DSsCyWG6#/page/%E6%A0%A1%E5%9B%AD%E6%8B%9B%E8%81%98", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_联发科", "name": "联发科", "industry": "新发现（待归类）", "type": "外企", "level": "中国区", "degree": "本科", "majors": ["计算机类", "电子信息类"], "english": "无", "url": "https://mediatek.zhiye.com/campus", "note": "来自GiveMeJob2026汇总（状态：提前批），请点击官网链接核验并自行判断是否投递 · 外企，技术岗一般要求英语口语能力", "locations": ["北京", "上海", "深圳", "成都"]}, {"id": "gh_Nvidia", "name": "Nvidia", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://app.mokahr.com/campus-recruitment/nvidia/47111#/page/%E7%83%AD%E6%8B%9B%E5%B2%97%E4%BD%8D", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_宁德时代", "name": "宁德时代", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://talent.catl.com/campus-recruitment/catlhr/142197#/", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_TPLink", "name": "TP-Link", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://hr.tp-link.com.cn/", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_VIVO", "name": "VIVO", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://hr-campus.vivo.com/", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_小天才", "name": "小天才", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://app.mokahr.com/campus-recruitment/eebbk/37594?sourceToken=3c6f71eb72bbd51ced7a7dde6a37c7e3#/", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_美的", "name": "美的", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://careers.midea.com/schoolOut/home", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_禾赛", "name": "禾赛", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://www.hesaitech.com/cn/join", "note": "来自GiveMeJob2026汇总（状态：提前批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_埃科光电", "name": "埃科光电", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "http://career.i-tek.cn/front.home.index/schoolIndex", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_汇川技术", "name": "汇川技术", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://inovance.zhiye.com/campus", "note": "来自GiveMeJob2026汇总（状态：提前批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_速腾聚创", "name": "速腾聚创", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://www.robosense.cn/about/joinus", "note": "来自GiveMeJob2026汇总（状态：提前批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_乐鑫科技", "name": "乐鑫科技", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://www.espressif.com/zh-hans/join-us/campus-recruitment", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_恩智浦", "name": "恩智浦", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://www.nxp.com.cn/company/about-nxp/careers:CAREERS", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_复旦微电子", "name": "复旦微电子", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "http://campus.51job.com/fmsh/jobs.html", "note": "来自GiveMeJob2026汇总（状态：提前批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_金风科技", "name": "金风科技", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://www.goldwind.com/cn/career/", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_视源", "name": "视源股份", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "http://www.cvte.com/joins/index.html", "note": "来自GiveMeJob2026汇总（状态：提前批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_博世", "name": "博世", "industry": "新发现（待归类）", "type": "外企", "level": "中国区", "degree": "本科", "majors": ["计算机类", "电子信息类", "机械类"], "english": "无", "url": "https://app.mokahr.com/campus-recruitment/bosch/73873#/", "note": "来自GiveMeJob2026汇总（状态：提前批），请点击官网链接核验并自行判断是否投递 · 外企，技术岗一般要求英语口语能力", "locations": ["苏州", "上海", "杭州", "无锡"]}, {"id": "gh_诺瓦星云", "name": "诺瓦星云", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://www.novastar-led.cn/index/contactus/recruit.html", "note": "来自GiveMeJob2026汇总（状态：提前批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_格力电器", "name": "格力电器", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://gree.zhiye.com/campus/?PageIndex=2", "note": "来自GiveMeJob2026汇总（状态：提前批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_莉莉丝", "name": "莉莉丝", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://lilithgames.jobs.feishu.cn/campus/?keywords=&category=&location=&project=&type=&job_hot_flag=&current=1&limit=10&functionCategory=&tag=", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_鹰角网络", "name": "鹰角网络", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://jobs.hypergryph.com/campus_apply/hypergryph/26326#/", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_柠檬微趣", "name": "柠檬微趣", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://app.mokahr.com/apply/microfunhr/75944?sourceToken=e13bf4392e80dd910fc612a00736c831#/", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_4399", "name": "4399", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "http://web.4399.com/campus/", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_友塔游戏", "name": "友塔游戏", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://www.yotta-hr.com/zh/campus", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_盛趣游戏", "name": "盛趣游戏", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://mp.weixin.qq.com/s/hcWVXEfj3GEaGZZA9Is3bg", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_吉比特", "name": "吉比特", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://hr.g-bits.com/web/index.html#/home-web/home-index", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_三七互娱", "name": "三七互娱", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://zhaopin.37.com/index.php?m=Home&c=recruit&a=index", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_阿里灵犀互娱", "name": "阿里灵犀互娱", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://talent.lingxigames.com/campus/home", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_游卡", "name": "游卡", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://app.mokahr.com/campus-recruitment/yokagames/41940#/", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_江苏银行总行", "name": "江苏银行总行", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://mp.weixin.qq.com/s/O-thbX4xd4CTIuKaSoDqlw", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_华夏银行", "name": "华夏银行", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://wecruit.hotjob.cn/SU645b0d18bef57c0907e9fbc8/pb/school.html", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_广电运通", "name": "广电运通", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://app.mokahr.com/campus_apply/grgbanking/39448#/", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_中国商飞", "name": "中国商飞", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://zhaopin.comac.cc/", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_三一", "name": "三一集团", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://sanycampus.m.zhiye.com/#/", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_中通快递", "name": "中通快递", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://hr.zto.com/campus", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}, {"id": "gh_中国能建", "name": "中国能建", "industry": "新发现（待归类）", "type": "待确认", "level": "未知", "degree": "本科", "majors": ["不限"], "english": "无", "url": "https://ceec.iguopin.com/", "note": "来自GiveMeJob2026汇总（状态：秋招正式批），请点击官网链接核验并自行判断是否投递"}];
+const PROFILE = {"degree": "硕士", "english": "CET-4", "majors": ["信息与通信工程", "电子信息工程"]};
+const MAJOR_KW = {"计算机类": ["计算机", "软件工程", "软件", "人工智能", "信息安全", "网络安全", "网络空间", "数据科学", "大数据", "物联网"], "电子信息类": ["电子信息", "通信", "信息与通信", "电子科学", "微电子", "光电信息", "集成电路", "半导体", "信号", "无线电", "电磁场", "电路"], "自动化类": ["自动化", "控制", "测控", "机器人", "机电"], "电气类": ["电气", "电力"], "机械类": ["机械", "车辆", "仪器"], "数学类": ["数学", "统计", "运筹"], "物理类": ["物理"], "化学类": ["化学", "化工", "材料"]};
+const RELATED = {"计算机类": ["数学类", "电子信息类", "自动化类"], "电子信息类": ["电气类", "自动化类", "计算机类"], "自动化类": ["机械类", "电子信息类", "计算机类"], "电气类": ["电子信息类"], "数学类": ["计算机类"]};
+const TYPE_ORDER = ["央企", "国企", "事业单位", "外企", "私企", "待确认"];
+const DEGREES = ["大专", "本科", "硕士", "博士"];
+const ENGLISHES = ["无", "CET-4", "CET-6"];
+const DEGREE_RANK = { "大专": 0, "本科": 1, "硕士": 2, "博士": 3 };
+const ENGLISH_RANK = { "无": 0, "CET-4": 1, "CET-6": 2 };
+const COMMON_MAJORS = ["信息与通信工程", "电子信息工程", "通信工程", "电子科学与技术", "微电子科学与工程",
+  "光电信息科学与工程", "计算机科学与技术", "软件工程", "人工智能", "数据科学与大数据技术",
+  "网络空间安全", "物联网工程", "自动化", "测控技术与仪器", "机器人工程", "电气工程及其自动化",
+  "机械工程", "车辆工程", "数学与应用数学", "应用物理学"];
+const COMMON_CITIES = ["北京", "上海", "深圳", "广州", "杭州", "成都", "重庆", "武汉", "西安", "南京",
+  "苏州", "天津", "合肥", "长沙", "郑州", "青岛", "济南", "厦门", "珠海", "东莞",
+  "宁波", "无锡", "大连", "沈阳", "哈尔滨", "长春", "昆明", "贵阳", "南宁", "福州"];
+let applied = JSON.parse(localStorage.getItem("campus2027_applied") || "{}");
+// 旧格式 {id: 1} 迁移为新格式 {id: {st, rounds}}
+Object.keys(applied).forEach(k => {
+  if (!applied[k] || typeof applied[k] !== "object") applied[k] = { st: "已投递", rounds: 2 };
+  if (!applied[k].rounds) applied[k].rounds = 2;
+  if (!applied[k].st) applied[k].st = "已投递";
+});
+
+// ---- 用户筛选条件（可自定义，localStorage 持久化） ----
+function defaultCond() {
+  return { degree: PROFILE.degree || "硕士", english: PROFILE.english || "CET-4",
+           majors: (PROFILE.majors || []).slice(), locations: [], fuzzy: 1 };
+}
+let cond;
+try { cond = JSON.parse(localStorage.getItem("campus2027_cond")) || defaultCond(); }
+catch (e) { cond = defaultCond(); }
+if (!cond.majors || !cond.majors.length) cond.majors = defaultCond().majors;
+if (!Array.isArray(cond.locations)) cond.locations = [];
+function saveCond() { localStorage.setItem("campus2027_cond", JSON.stringify(cond)); }
+
+function groupsOfMajors(majors) {
+  const g = new Set();
+  majors.forEach(m => {
+    for (const [grp, kws] of Object.entries(MAJOR_KW))
+      if (kws.some(k => m.includes(k))) g.add(grp);
+  });
+  return g;
+}
+
+// 按当前用户条件动态评估一家公司
+function evalCompany(c) {
+  const my = groupsOfMajors(cond.majors);
+  const fails = [], parts = [];
+  if ((DEGREE_RANK[cond.degree] ?? 1) < (DEGREE_RANK[c.degree] ?? 1)) fails.push("学历需" + c.degree + "及以上");
+  else parts.push("学历✓（" + cond.degree + "≥" + c.degree + "）");
+  if ((ENGLISH_RANK[cond.english] ?? 0) < (ENGLISH_RANK[c.english] ?? 0)) fails.push("英语需" + c.english);
+  else parts.push("英语✓（" + (c.english === "无" ? "不限" : c.english) + "）");
+  const req = c.majors.filter(m => m !== "不限");
+  if (!req.length) parts.push("专业✓（不限）");
+  else {
+    const exact = [...my].filter(g => req.includes(g));
+    const related = cond.fuzzy ? req.filter(r => [...my].some(g => (RELATED[r] || []).includes(g))) : [];
+    if (exact.length) parts.push("专业✓（" + exact.join("、") + "完全匹配）");
+    else if (related.length) parts.push("专业◐（" + [...my].join("、") + "可投" + related.join("、") + "岗位）");
+    else fails.push("专业要求" + req.join("、"));
+  }
+  // 意向地区（未设置则不限；设置为硬性筛选）
+  if (cond.locations.length) {
+    const locs = c.locations || [];
+    if (!locs.length) parts.push("地区◐（工作城市未知，投递前查官网）");
+    else if (locs.includes("全国")) parts.push("地区✓（全国招聘）");
+    else {
+      const hit = locs.filter(l => cond.locations.includes(l));
+      if (hit.length) parts.push("地区✓（" + hit.join("、") + "）");
+      else fails.push("岗位城市未覆盖意向地区（" + locs.slice(0, 6).join("、") + (locs.length > 6 ? "等" : "") + "）");
+    }
+  } else {
+    parts.push("地区✓（不限）");
+  }
+  return { match: !fails.length,
+           reason: fails.length ? "不满足：" + fails.join("；") : parts.join(" · "),
+           fail_short: fails.join("；") };
+}
+
+// ---- 条件面板（草稿模式：编辑draft，点击「确认」才应用到cond并刷新列表） ----
+let draft = null;
+
+function fillSelect(sel, items, val) {
+  sel.innerHTML = items.map(i => `<option${i === val ? " selected" : ""}>${i}</option>`).join("");
+}
+function renderChips() {
+  document.getElementById("chips").innerHTML = draft.majors.map((m, i) =>
+    `<span class="chip">${m}<b onclick="removeMajor(${i})">✕</b></span>`).join("");
+  const g = [...groupsOfMajors(draft.majors)];
+  document.getElementById("groupHint").textContent =
+    g.length ? "→ 归入专业组：" + g.join("、") : "→ 未识别专业组（仅可投专业不限的公司）";
+  document.getElementById("locChips").innerHTML = draft.locations.map((m, i) =>
+    `<span class="chip">${m}<b onclick="removeLoc(${i})">✕</b></span>`).join("");
+  document.getElementById("locHint").textContent = draft.locations.length
+    ? "→ 仅保留这些城市有岗（或全国招聘）的公司"
+    : "→ 未设置（不限地区）";
+}
+function removeMajor(i) { draft.majors.splice(i, 1); syncPanel(); }
+function addMajor(m) {
+  m = (m || "").trim();
+  if (!m) return;
+  if (!draft.majors.includes(m)) draft.majors.push(m);
+  syncPanel();
+}
+function removeLoc(i) { draft.locations.splice(i, 1); syncPanel(); }
+function addLoc(m) {
+  m = (m || "").trim();
+  if (!m) return;
+  if (!draft.locations.includes(m)) draft.locations.push(m);
+  syncPanel();
+}
+function syncPanel() {
+  fillSelect(document.getElementById("cDegree"), DEGREES, draft.degree);
+  fillSelect(document.getElementById("cEnglish"), ENGLISHES, draft.english);
+  document.querySelector(`input[name="cFuzzy"][value="${draft.fuzzy}"]`).checked = true;
+  renderChips();
+}
+function updateProfileLine() {
+  const g = [...groupsOfMajors(cond.majors)].join("、") || "无";
+  document.getElementById("profileLine").innerHTML =
+    `当前筛选条件：${cond.degree} · ${cond.english} · ${cond.majors.join("、")}（归组：${g}） · ` +
+    `意向地区：${cond.locations.length ? cond.locations.join("、") : "不限"} · ` +
+    `${cond.fuzzy ? "模糊匹配" : "严格匹配"} —— 点击上方「筛选条件」可修改`;
+}
+
+(function init() {
+  const inds = [...new Set(DATA.map(c => c.industry))];
+  const sel = document.getElementById("fIndustry");
+  inds.forEach(i => { const o = document.createElement("option"); o.value = o.text = i; sel.appendChild(o); });
+
+  document.getElementById("cMajorPick").innerHTML =
+    '<option value="">常用专业…</option>' + COMMON_MAJORS.map(m => `<option>${m}</option>`).join("");
+  document.getElementById("cLocPick").innerHTML =
+    '<option value="">常用城市…</option>' + COMMON_CITIES.map(m => `<option>${m}</option>`).join("");
+  ["fMatch", "fIndustry", "fType"].forEach(id =>
+    document.getElementById(id).addEventListener("change", render));
+  document.getElementById("fHideApplied").addEventListener("change", render);
+  document.getElementById("openSelected").addEventListener("click", batchOpen);
+
+  document.getElementById("toggleCond").addEventListener("click", () => {
+    const p = document.getElementById("condPanel");
+    const show = p.style.display === "none";
+    if (show) { draft = JSON.parse(JSON.stringify(cond)); syncPanel(); }  // 打开面板时载入当前条件为草稿
+    p.style.display = show ? "block" : "none";  // 收起=放弃未确认的修改
+    document.getElementById("toggleCond").classList.toggle("on", show);
+  });
+  document.getElementById("cDegree").addEventListener("change", e => { draft.degree = e.target.value; });
+  document.getElementById("cEnglish").addEventListener("change", e => { draft.english = e.target.value; });
+  document.querySelectorAll('input[name="cFuzzy"]').forEach(r =>
+    r.addEventListener("change", e => { draft.fuzzy = +e.target.value; }));
+  document.getElementById("cMajorPick").addEventListener("change", e => { addMajor(e.target.value); e.target.value = ""; });
+  document.getElementById("cMajorAdd").addEventListener("click", () => {
+    addMajor(document.getElementById("cMajorInput").value);
+    document.getElementById("cMajorInput").value = "";
+  });
+  document.getElementById("cMajorInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") { addMajor(e.target.value); e.target.value = ""; }
+  });
+  document.getElementById("cLocPick").addEventListener("change", e => { addLoc(e.target.value); e.target.value = ""; });
+  document.getElementById("cLocAdd").addEventListener("click", () => {
+    addLoc(document.getElementById("cLocInput").value);
+    document.getElementById("cLocInput").value = "";
+  });
+  document.getElementById("cLocInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") { addLoc(e.target.value); e.target.value = ""; }
+  });
+  document.getElementById("cReset").addEventListener("click", () => {
+    draft = defaultCond(); syncPanel();  // 只重置草稿，仍需点击「确认」生效
+  });
+  document.getElementById("cConfirm").addEventListener("click", () => {
+    cond = JSON.parse(JSON.stringify(draft));
+    saveCond(); render();
+    document.getElementById("condPanel").style.display = "none";
+    document.getElementById("toggleCond").classList.remove("on");
+  });
+  render();
+})();
+
+function batchOpen() {
+  const ids = [...document.querySelectorAll(".sel:checked")].map(cb => cb.closest(".card").dataset.id);
+  if (!ids.length) { alert("请先勾选要投递的公司"); return; }
+  if (!confirm("将打开 " + ids.length + " 个公司官网页面（若被浏览器拦截，请允许弹出窗口）。继续？")) return;
+  ids.forEach(id => { const c = DATA.find(x => x.id === id); window.open(c.url, "_blank"); });
+  render();
+}
+
+// ---- 投递状态与进度跟踪（显式标记，勾选/打开官网不会自动算作已投递） ----
+const CN_NUM = { "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10 };
+function cnNum(n) { return n >= 0 && n <= 10 ? ["零","一","二","三","四","五","六","七","八","九","十"][n] : String(n); }
+function saveApplied() { localStorage.setItem("campus2027_applied", JSON.stringify(applied)); }
+
+function setApplied(id, v) {
+  if (v === "是") { if (!applied[id]) applied[id] = { st: "已投递", rounds: 2 }; }
+  else delete applied[id];
+  saveApplied(); render();
+}
+
+function allStatuses(a) {
+  const l = ["已投递", "简历过", "简历挂", "笔试过", "笔试挂"];
+  for (let i = 1; i <= a.rounds; i++) l.push(cnNum(i) + "面");
+  l.push("HR面", "Offer");
+  return l;
+}
+
+function setStatus(id, st) {
+  const a = applied[id];
+  if (!a) return;
+  if (st === "__add__") { a.rounds++; a.st = cnNum(a.rounds) + "面"; }  // 添加下一轮面试
+  else a.st = st;
+  saveApplied(); render();
+}
+
+// 进度排序：Offer > HR面 > N面 > 笔试过 > 简历过 > 已投递，挂科排最后
+function stageRank(st) {
+  if (st === "简历挂" || st === "笔试挂") return -1;
+  if (st === "Offer") return 1000;
+  if (st === "HR面") return 900;
+  if (/面$/.test(st)) return 100 + (CN_NUM[st.slice(0, -1)] || parseInt(st) || 1);
+  if (st === "笔试过") return 3;
+  if (st === "简历过") return 2;
+  return 1;
+}
+
+function statusBadge(st) {
+  if (st === "Offer") return "b-offer";
+  if (st.includes("挂")) return "b-no";
+  if (st === "已投递") return "b-applied";
+  return "b-prog";
+}
+
+function cardHTML(c) {
+  const ev = evalCompany(c);
+  const a = applied[c.id];
+  return `<div class="card ${ev.match ? "ok" : "no"}${a ? " applied" : ""}" data-id="${c.id}">
+    <label class="pick"><input type="checkbox" class="sel"></label>
+    <div class="info">
+      <div class="row1">
+        <span class="name">${c.name}</span>
+        <span class="badge level">${c.level}</span>
+        ${ev.match ? '<span class="badge b-ok">✓ 可投递</span>'
+                   : `<span class="badge b-no">✗ ${ev.fail_short}</span>`}
+        ${a ? `<span class="badge ${statusBadge(a.st)}">已投递 · ${a.st}</span>` : ""}
+        ${c.github ? `<span class="badge b-gh">GitHub最新：${c.github}</span>` : ""}
+      </div>
+      <div class="row2">要求：${c.degree}及以上 · ${c.majors.join("/") === "不限" ? "专业不限" : c.majors.join("/")} · 英语${c.english === "无" ? "不限" : c.english} · 📍${c.locations ? (c.locations.includes("全国") ? "全国" : c.locations.join("、")) : "见官网"}</div>
+      ${c.note ? `<div class="row3">${c.note}</div>` : ""}
+      <div class="row4">${ev.reason}</div>
+    </div>
+    <div class="actions">
+      <a class="btn apply" href="${c.url}" target="_blank">投递官网 ↗</a>
+      <div class="applied-ctl">已投递？
+        <select onchange="setApplied('${c.id}', this.value)">
+          <option value="否"${a ? "" : " selected"}>否</option>
+          <option value="是"${a ? " selected" : ""}>是</option>
+        </select>
+      </div>
+      ${a ? `<select class="statusSel" onchange="setStatus('${c.id}', this.value)">
+        ${allStatuses(a).map(s => `<option${s === a.st ? " selected" : ""}>${s}</option>`).join("")}
+        <option value="__add__">＋ 添加下一轮面试</option>
+      </select>` : ""}
+    </div>
+  </div>`;
+}
+
+function render() {
+  const mf = document.getElementById("fMatch").value;
+  const inf = document.getElementById("fIndustry").value;
+  const tf = document.getElementById("fType").value;
+  const ha = document.getElementById("fHideApplied").checked;
+  let html = "";
+
+  if (mf === "mine") {
+    // 我投递的公司：扁平列表，按进度排序（Offer/HR面/多轮面试在前，挂科在后）
+    const list = DATA.filter(c => applied[c.id] &&
+      (inf === "all" || c.industry === inf) &&
+      (tf === "all" || c.type === tf));
+    list.sort((x, y) => stageRank(applied[y.id].st) - stageRank(applied[x.id].st));
+    if (list.length) {
+      const ids = list.map(c => applied[c.id].st);
+      const offers = ids.filter(s => s === "Offer").length;
+      const failed = ids.filter(s => s.includes("挂")).length;
+      html = `<section class="industry"><h2>我投递的公司<span class="count">共 ${list.length} 家 · Offer ${offers} · 流程中 ${list.length - offers - failed} · 已挂 ${failed}</span></h2>
+        <div class="type-group">${list.map(cardHTML).join("")}</div></section>`;
+    } else {
+      html = '<p class="empty">还没有标记为「已投递」的公司 —— 在公司右侧「已投递？」选择「是」即可开始跟踪进度</p>';
+    }
+  } else {
+    const list = DATA.filter(c =>
+      (mf === "all" || (mf === "ok") === evalCompany(c).match) &&
+      (inf === "all" || c.industry === inf) &&
+      (tf === "all" || c.type === tf) &&
+      (!ha || !applied[c.id]));
+
+    const byInd = {};
+    list.forEach(c => (byInd[c.industry] = byInd[c.industry] || []).push(c));
+
+    for (const [ind, comps] of Object.entries(byInd)) {
+      html += `<section class="industry"><h2>${ind}<span class="count">共 ${comps.length} 家</span></h2>`;
+      for (const t of TYPE_ORDER) {
+        const sub = comps.filter(c => c.type === t);
+        if (!sub.length) continue;
+        html += `<div class="type-group"><h3 class="t-${t}">【${t}】 ${sub.length} 家</h3>${sub.map(cardHTML).join("")}</div>`;
+      }
+      html += `</section>`;
+    }
+    html = html || '<p class="empty">当前筛选条件下没有公司，试试放宽筛选</p>';
+  }
+
+  document.getElementById("list").innerHTML = html;
+  updateStats();
+  updateProfileLine();
+  const n = document.querySelectorAll(".sel:checked").length;
+  document.getElementById("openSelected").textContent = `批量打开已勾选（${n}）`;
+}
+
+function updateStats() {
+  const ok = DATA.filter(c => evalCompany(c).match);
+  const cnt = t => ok.filter(c => c.type === t).length;
+  const ids = Object.keys(applied);
+  const offers = ids.filter(i => applied[i].st === "Offer").length;
+  const failed = ids.filter(i => (applied[i].st || "").includes("挂")).length;
+  document.getElementById("stats").innerHTML =
+    `<span>共收录 <b>${DATA.length}</b> 家</span>` +
+    `<span>可投递 <b>${ok.length}</b> 家（央企${cnt("央企")} · 国企${cnt("国企")} · 事业单位${cnt("事业单位")} · 外企${cnt("外企")} · 私企${cnt("私企")}）</span>` +
+    `<span>已投递 <b>${ids.length}</b> 家${ids.length ? `（Offer ${offers} · 流程中 ${ids.length - offers - failed} · 已挂 ${failed}）` : ""}</span>`;
+}
+</script>
+</body>
+</html>
